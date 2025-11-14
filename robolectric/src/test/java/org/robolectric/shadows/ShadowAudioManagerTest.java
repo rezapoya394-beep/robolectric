@@ -165,6 +165,26 @@ public class ShadowAudioManagerTest {
   }
 
   @Test
+  public void getStreamMinVolume_shouldReturnMinVolume() throws Exception {
+    for (int stream : ShadowAudioManager.ALL_STREAMS) {
+      switch (stream) {
+        case AudioManager.STREAM_MUSIC,
+            AudioManager.STREAM_DTMF,
+            AudioManager.STREAM_ALARM,
+            AudioManager.STREAM_NOTIFICATION,
+            AudioManager.STREAM_RING,
+            AudioManager.STREAM_SYSTEM,
+            AudioManager.STREAM_ASSISTANT,
+            AudioManager.STREAM_VOICE_CALL,
+            AudioManager.STREAM_ACCESSIBILITY ->
+            assertThat(audioManager.getStreamMinVolume(stream))
+                .isEqualTo(ShadowAudioManager.MIN_VOLUME);
+        default -> throw new Exception("Unexpected audio stream requested.");
+      }
+    }
+  }
+
+  @Test
   public void getStreamMaxVolume_shouldReturnMaxVolume() throws Exception {
     for (int stream : ShadowAudioManager.ALL_STREAMS) {
       switch (stream) {
@@ -209,6 +229,16 @@ public class ShadowAudioManagerTest {
       if (vol > ShadowAudioManager.DEFAULT_MAX_VOLUME) {
         vol = 1;
       }
+    }
+  }
+
+  @Test
+  @Config(minSdk = P)
+  public void setStreamMinVolume_shouldSetMinVolumeForAllStreams() {
+    final int newMinVol = 5;
+    shadowOf(audioManager).setStreamMinVolume(newMinVol);
+    for (int stream : ShadowAudioManager.ALL_STREAMS) {
+      assertThat(audioManager.getStreamMinVolume(stream)).isEqualTo(newMinVol);
     }
   }
 
